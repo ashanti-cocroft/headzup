@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>HEADZUP | PREMIUM GROOMING</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Cinzel:wght@400;700;900&family=Space+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      :root {
+        --divine-gold: #ffdf00;
+        --void: #020202;
+        --accent: rgba(255, 223, 0, 0.15);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        /* High-end smooth gradient for background depth */
+        background: radial-gradient(
+          circle at 50% 50%,
+          #1a1a00 0%,
+          #050505 100%
+        );
+        color: white;
+        font-family: "Cinzel", serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+      }
+
+      /* Ambient background glow */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url("https://grainy-gradients.vercel.app/noise.svg");
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      #canvas-container {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        /* Makes the 3D scene feel "crispy" */
+        filter: contrast(1.1) brightness(1.1);
+      }
+
+      #loader {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .interface-wrapper {
+        position: relative;
+        z-index: 10;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        padding: 20px;
+      }
+
+      .central-hub {
+        position: relative;
+        width: 100%;
+        max-width: 450px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: auto;
+      }
+
+      .main-logo-block {
+        text-align: center;
+        transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      .main-logo-block img {
+        height: clamp(80px, 20vw, 120px);
+        filter: drop-shadow(0 0 20px var(--divine-gold));
+        margin-bottom: 15px;
+      }
+
+      .main-logo-block h1 {
+        font-size: clamp(1.8rem, 8vw, 3.2rem);
+        letter-spacing: clamp(10px, 4vw, 22px);
+        background: linear-gradient(
+          to bottom,
+          #fff 20%,
+          var(--divine-gold) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+        text-shadow: 0 0 30px rgba(255, 223, 0, 0.3);
+      }
+
+      .divine-menu {
+        position: absolute;
+        opacity: 0;
+        transform: translateY(50px) scale(0.95);
+        transition: 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+      }
+
+      .central-hub:hover .divine-menu,
+      .central-hub:active .divine-menu {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+
+      .central-hub:hover .main-logo-block,
+      .central-hub:active .main-logo-block {
+        transform: translateY(-140px) scale(0.6);
+        filter: blur(8px) opacity(0);
+      }
+
+      .book-btn {
+        background: var(--divine-gold);
+        color: black;
+        padding: 24px;
+        text-decoration: none;
+        font-family: "Orbitron", sans-serif;
+        font-weight: 900;
+        font-size: 14px;
+        letter-spacing: 5px;
+        text-align: center;
+        clip-path: polygon(5% 0, 100% 0, 100% 70%, 95% 100%, 0 100%, 0 30%);
+        transition: 0.4s;
+        box-shadow: 0 0 40px rgba(255, 223, 0, 0.5);
+      }
+
+      .book-btn:hover {
+        transform: scale(1.03);
+        box-shadow: 0 0 60px var(--divine-gold);
+        filter: brightness(1.1);
+      }
+
+      .social-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .social-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 223, 0, 0.15);
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        backdrop-filter: blur(15px);
+        clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        transition: 0.3s;
+      }
+
+      .social-item:hover {
+        background: rgba(255, 223, 0, 0.1);
+        border-color: var(--divine-gold);
+        color: var(--divine-gold);
+      }
+
+      .status-header {
+        position: fixed;
+        top: 30px;
+        width: 100%;
+        padding: 0 40px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        color: var(--divine-gold);
+        z-index: 15;
+        letter-spacing: 4px;
+        opacity: 0.5;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div
+        style="
+          font-family: 'Orbitron';
+          color: var(--divine-gold);
+          letter-spacing: 8px;
+          font-size: 10px;
+          animation: pulse 2s infinite;
+        "
+      >
+        CALIBRATING_AESTHETIC
+      </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div class="status-header">
+      <div>HEADZUP_V10.0 // FINAL</div>
+      <div>HATTIESBURG_MS</div>
+    </div>
+
+    <main class="interface-wrapper">
+      <div class="central-hub">
+        <div class="main-logo-block">
+          <img src="images/logo.jpg" alt="HeadzUp Logo" />
+          <h1>HEADZUP</h1>
+          <p
+            style="
+              font-family: 'Space Mono';
+              font-size: 8px;
+              letter-spacing: 6px;
+              margin-top: 5px;
+              color: var(--divine-gold);
+            "
+          >
+            [ TOUCH TO INITIALIZE ]
+          </p>
+        </div>
+
+        <nav class="divine-menu">
+          <a
+            href="https://booksy.com/en-us/615064_headz-up-barber-shop_barber-shop_134782_hattiesburg"
+            target="_blank"
+            class="book-btn"
+            >BOOK SESSION</a
+          >
+
+          <div class="social-group">
+            <a
+              href="https://www.instagram.com/headzupbeautyandbarbershop/"
+              target="_blank"
+              class="social-item"
+            >
+              <i
+                data-lucide="instagram"
+                style="width: 14px; margin-right: 10px"
+              ></i>
+              INSTAGRAM
+            </a>
+            <a
+              href="https://www.facebook.com/headzupbeautyandbarbershop/"
+              target="_blank"
+              class="social-item"
+            >
+              <i
+                data-lucide="facebook"
+                style="width: 14px; margin-right: 10px"
+              ></i>
+              FACEBOOK
+            </a>
+          </div>
+        </nav>
+      </div>
+    </main>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      let scene, camera, renderer, crystal, particles, stars;
+      let mouseX = 0,
+        mouseY = 0;
+      let targetX = 0,
+        targetY = 0;
+
+      window.onload = () => {
+        setTimeout(() => {
+          document.getElementById("loader").style.opacity = "0";
+          setTimeout(() => document.getElementById("loader").remove(), 1200);
+        }, 1500);
+      };
+
+      function init() {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(
+          60,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          1000
+        );
+        camera.position.z = window.innerWidth < 768 ? 12 : 8;
+
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document
+          .getElementById("canvas-container")
+          .appendChild(renderer.domElement);
+
+        // VOLUMETRIC PRISM (Glow Effect)
+        const crystalGeom = new THREE.CylinderGeometry(
+          0.05,
+          0.05,
+          15,
+          32,
+          1,
+          true
+        );
+        const crystalMat = new THREE.MeshBasicMaterial({
+          color: 0xffdf00,
+          transparent: true,
+          opacity: 0.2,
+          blending: THREE.AdditiveBlending,
+        });
+
+        crystal = new THREE.Group();
+        for (let i = 0; i < 6; i++) {
+          const beam = new THREE.Mesh(crystalGeom, crystalMat);
+          beam.rotation.y = (Math.PI / 6) * i;
+          beam.scale.x = 1 + i * 2;
+          crystal.add(beam);
+        }
+        scene.add(crystal);
+
+        // STARFIELD (The "Crispy" Depth)
+        const starGeom = new THREE.BufferGeometry();
+        const starCount = 4000;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+          starPos[i] = (Math.random() - 0.5) * 50;
+        }
+        starGeom.setAttribute(
+          "position",
+          new THREE.BufferAttribute(starPos, 3)
+        );
+        const starMat = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.015,
+          transparent: true,
+          opacity: 0.3,
+        });
+        stars = new THREE.Points(starGeom, starMat);
+        scene.add(stars);
+
+        // DIVINE SPARKS (The Floating Gold)
+        const pCount = window.innerWidth < 768 ? 1500 : 3000;
+        const pGeom = new THREE.BufferGeometry();
+        const pPos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount * 3; i++)
+          pPos[i] = (Math.random() - 0.5) * 30;
+        pGeom.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+        particles = new THREE.Points(
+          pGeom,
+          new THREE.PointsMaterial({
+            color: 0xffdf00,
+            size: 0.04,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending,
+          })
+        );
+        scene.add(particles);
+
+        const handleMove = (x, y) => {
+          targetX = x / window.innerWidth - 0.5;
+          targetY = y / window.innerHeight - 0.5;
+        };
+
+        window.addEventListener("mousemove", (e) =>
+          handleMove(e.clientX, e.clientY)
+        );
+        window.addEventListener("touchmove", (e) =>
+          handleMove(e.touches[0].clientX, e.touches[0].clientY)
+        );
+
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        // Smoother camera lerp for that premium "heavy" feel
+        mouseX += (targetX - mouseX) * 0.05;
+        mouseY += (targetY - mouseY) * 0.05;
+
+        crystal.rotation.y += 0.002;
+        particles.rotation.y -= 0.0003;
+        stars.rotation.y += 0.0001;
+
+        camera.position.x = mouseX * 5;
+        camera.position.y = -mouseY * 5;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      init();
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
